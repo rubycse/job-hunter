@@ -7,9 +7,10 @@ import ApplicationCard from './ApplicationCard';
 interface BoardColumnProps {
   stage: Stage;
   applications: JobApplication[];
+  onEditApplication: (application: JobApplication) => void;
 }
 
-const BoardColumn: React.FC<BoardColumnProps> = ({ stage, applications }) => {
+const BoardColumn: React.FC<BoardColumnProps> = ({ stage, applications, onEditApplication }) => {
   const { isOver, setNodeRef } = useDroppable({
     id: stage.id,
   });
@@ -70,7 +71,7 @@ const BoardColumn: React.FC<BoardColumnProps> = ({ stage, applications }) => {
           />
         ) : (
           applications.map((app) => (
-            <ApplicationCard key={app.id} application={app} />
+            <ApplicationCard key={app.id} application={app} onEdit={onEditApplication} />
           ))
         )}
       </div>

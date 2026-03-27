@@ -6,6 +6,7 @@ import { pipelineApi, applicationApi } from '../../services/api';
 import type { PipelineTemplate, JobApplication } from '../../types';
 import BoardColumn from './BoardColumn';
 import CreateApplicationModal from './CreateApplicationModal';
+import EditApplicationModal from '../application/EditApplicationModal';
 
 const Board: React.FC = () => {
   const [pipeline, setPipeline] = useState<PipelineTemplate | null>(null);
@@ -13,6 +14,7 @@ const Board: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingApplication, setEditingApplication] = useState<JobApplication | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -111,6 +113,13 @@ const Board: React.FC = () => {
     fetchData();
   }, [fetchData]);
 
+  const handleEditSuccess = useCallback((updated: JobApplication) => {
+    setEditingApplication(null);
+    setApplications((prev) =>
+      prev.map((a) => (a.id === updated.id ? updated : a))
+    );
+  }, []);
+
   if (loading) {
     return (
       <div
@@ -170,6 +179,7 @@ const Board: React.FC = () => {
               key={stage.id}
               stage={stage}
               applications={applicationsByStage[stage.id] || []}
+              onEditApplication={setEditingApplication}
             />
           ))}
         </div>
@@ -182,6 +192,16 @@ const Board: React.FC = () => {
         onSuccess={handleCreateSuccess}
         stages={stages}
       />
+
+      {/* Edit Modal */}
+      {editingApplication && (
+        <EditApplicationModal
+          open={!!editingApplication}
+          onCancel={() => setEditingApplication(null)}
+          onSuccess={handleEditSuccess}
+          application={editingApplication}
+        />
+      )}
     </div>
   );
 };
