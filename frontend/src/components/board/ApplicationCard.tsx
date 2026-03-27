@@ -1,15 +1,16 @@
 import React from 'react';
-import { Card, Rate, Tag } from 'antd';
-import { EnvironmentOutlined } from '@ant-design/icons';
+import { Card, Rate, Tag, Button } from 'antd';
+import { EnvironmentOutlined, EditOutlined } from '@ant-design/icons';
 import { useDraggable } from '@dnd-kit/core';
 import { useNavigate } from 'react-router-dom';
 import type { JobApplication } from '../../types';
 
 interface ApplicationCardProps {
   application: JobApplication;
+  onEdit: (application: JobApplication) => void;
 }
 
-const ApplicationCard: React.FC<ApplicationCardProps> = ({ application }) => {
+const ApplicationCard: React.FC<ApplicationCardProps> = ({ application, onEdit }) => {
   const navigate = useNavigate();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: application.id,
@@ -26,10 +27,14 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({ application }) => {
   };
 
   const handleClick = (_e: React.MouseEvent) => {
-    // Only navigate if not dragging
     if (!isDragging) {
       navigate(`/applications/${application.id}`);
     }
+  };
+
+  const handleEdit = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onEdit(application);
   };
 
   return (
@@ -42,8 +47,18 @@ const ApplicationCard: React.FC<ApplicationCardProps> = ({ application }) => {
           body: { padding: 12 },
         }}
       >
-        <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>
-          {application.companyName}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>
+            {application.companyName}
+          </div>
+          <Button
+            type="text"
+            size="small"
+            icon={<EditOutlined />}
+            onClick={handleEdit}
+            onPointerDown={(e) => e.stopPropagation()}
+            style={{ flexShrink: 0, marginTop: -4, marginRight: -8 }}
+          />
         </div>
         <div style={{ fontSize: 13, color: '#595959', marginBottom: 6 }}>
           {application.jobTitle}
